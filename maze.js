@@ -128,6 +128,7 @@ function setupMaze(screen, onActivity) {
   const board = screen.querySelector("#mazeBoard");
   const canvas = screen.querySelector("#mazeCanvas");
   const beacon = screen.querySelector("#mazeBeacon");
+  const bloomHint = screen.querySelector("#mazeBloomHint");
   const prompt = screen.querySelector("#mazePrompt");
   const ready = screen.querySelector("#mazeReady");
   const startButton = screen.querySelector("#mazeStart");
@@ -155,6 +156,7 @@ function setupMaze(screen, onActivity) {
   let left = 0;
   let top = 0;
   let pixelRatio = 1;
+  let bloomHintTimer = null;
 
   function pickMaze() {
     const count = SCIENTIST_MAZES.length;
@@ -173,6 +175,7 @@ function setupMaze(screen, onActivity) {
   function render() {
     if (!active || !cellY) return;
     const bloomDistance = Math.hypot(jelly.x - bloom.x, jelly.y - bloom.y);
+    updateBloomHint(bloomDistance);
     beacon.hidden = completed || bloomDistance >= 2;
     if (!beacon.hidden) {
       const visibility = Math.min(1, (2 - bloomDistance) / 1.2);
@@ -265,6 +268,35 @@ function setupMaze(screen, onActivity) {
     if (captured && board.hasPointerCapture(captured.id)) board.releasePointerCapture(captured.id);
   }
 
+  function clearBloomHint() {
+    clearTimeout(bloomHintTimer);
+    bloomHintTimer = null;
+    bloomHint.hidden = true;
+  }
+
+  function updateBloomHint(distance) {
+    const steps = Math.ceil(distance / (MAZE_WALL_WIDTH / 2));
+    let blocked = false;
+    if (playing && distance < 1.8) {
+      for (let step = 1; step < steps; step++) {
+        const x = jelly.x + (bloom.x - jelly.x) * step / steps;
+        const y = jelly.y + (bloom.y - jelly.y) * step / steps;
+        if (layout[mazeTileIndex(y)]?.[mazeTileIndex(x)] === "#") {
+          blocked = true;
+          break;
+        }
+      }
+    }
+    if (!blocked) {
+      clearBloomHint();
+    } else if (bloomHint.hidden && bloomHintTimer === null) {
+      bloomHintTimer = setTimeout(() => {
+        bloomHintTimer = null;
+        bloomHint.hidden = false;
+      }, 3000);
+    }
+  }
+
   function win() {
     playing = false;
     completed = true;
@@ -341,6 +373,7 @@ function setupMaze(screen, onActivity) {
     leave() {
       active = false;
       playing = false;
+      clearBloomHint();
       stopDrag();
       confetti.replaceChildren();
     },

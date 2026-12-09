@@ -10,9 +10,9 @@ Choose Start to reach the selection screen and Home to return to the title.
 The kiosk returns to the title after 60 seconds of inactivity.
 
 In Explorer, drag the jellyfish anywhere in the upper part of the playfield.
-Catch food with the trailing tentacles. Plankton adds 1–3 points and rubbish
-subtracts 1–3 points, down to zero.
-Reach 20 points to win. Adjust `EXPLORER_GOAL` in `explorer.js` to tune the target.
+Catch food with the trailing tentacles. Plankton adds one point and rubbish
+subtracts one point, down to zero.
+Reach 10 points to win. Adjust `EXPLORER_GOAL` in `explorer.js` to tune the target.
 After winning, tap Continue for the exhibit tank card or Play again for a fresh round.
 The finish card shows [Dan90266's Pacific sea nettle photograph](https://commons.wikimedia.org/wiki/File:Jelly_cc11.jpg)
 under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) and a

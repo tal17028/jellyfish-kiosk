@@ -21,6 +21,24 @@
   pointer-events: none;
 }
 
+.maze-bloom-hint {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 clamp(12px, 4vh, 40px);
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 0.55em 0.95em;
+  border: 2px solid #91d8e8;
+  border-radius: 16px;
+  background: #0b2343;
+  color: #fff;
+  font-size: clamp(1rem, 2.6vh, 1.65rem);
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+}
+
 .maze-prompt {
   position: absolute;
   inset: 0;
@@ -132,6 +150,7 @@
   70% { opacity: 1; scale: 1.08; }
 }
 
+#mazeStart,
 #mazeContinue {
   background: #ffd95c;
   border-color: #fff1aa;
@@ -206,6 +225,26 @@
   margin: 0;
 }
 
+.game-intro-card.maze-bloom-quiz {
+  height: auto;
+  min-height: min(100%, 54vh);
+  grid-template-rows: auto;
+  align-self: center;
+  align-content: center;
+  gap: clamp(12px, 2.4vh, 26px);
+  padding-block: clamp(16px, 4vh, 46px);
+}
+
+#mazeLightQuiz[hidden],
+#mazeBloomQuiz[hidden] {
+  display: none;
+}
+
+.maze-bloom-quiz .quiz-choices {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 680px);
+}
+
 .game-quiz-question h1 {
   font-size: clamp(1.35rem, 3.7vw, 2.5rem);
   line-height: 1.1;
@@ -267,6 +306,10 @@
 .quiz-feedback[data-result="wrong"] {
   background: #ffe3a1;
   color: #704509;
+}
+
+.maze-bloom-quiz .quiz-feedback[data-result="correct"] {
+  width: min(100%, 760px);
 }
 
 .quiz-feedback:empty {

@@ -1,6 +1,7 @@
 const MOON_ROUND_SECONDS = 20;
 const MOON_WARNING_SECONDS = 0.65;
 const MOON_LIVES = 3;
+const MOON_HIT_SECONDS = 0.42;
 
 function setupMoon(screen, onActivity) {
   const board = screen.querySelector("#moonBoard");
@@ -39,6 +40,8 @@ function setupMoon(screen, onActivity) {
   let nextSpawn = 0;
   let livesLeft = MOON_LIVES;
   let protectedUntil = 0;
+  let hitAge = MOON_HIT_SECONDS;
+  let hitDirection = 0;
   let edges = [];
   let turtles = [];
 
@@ -48,11 +51,15 @@ function setupMoon(screen, onActivity) {
     jelly.y = Math.min(height - margin, Math.max(margin, y));
   }
 
-  function drawJelly() {
+  function drawJelly(ctx, { x, y }, unit) {
     ctx.save();
-    ctx.translate(jelly.x, jelly.y);
+    ctx.translate(x, y);
+    const reaction = reducedMotion.matches ? 0 : Math.max(0, 1 - hitAge / MOON_HIT_SECONDS);
+    const wobble = Math.sin(hitAge * 27) * reaction;
+    ctx.translate(hitDirection * unit * 0.5 * reaction, 0);
+    ctx.rotate(hitDirection * (reaction * 0.16 + wobble * 0.22));
     const pulse = reducedMotion.matches ? 0 : Math.sin(elapsed * 5) * 0.07;
-    ctx.scale(unit * 1.34 * (1 + pulse), unit * 1.56 * (1 - pulse));
+    ctx.scale(unit * 1.34 * (1 + pulse + reaction * 0.16), unit * 1.56 * (1 - pulse - reaction * 0.23));
     const damaged = elapsed < protectedUntil;
     ctx.lineCap = "round";
     ctx.strokeStyle = damaged ? "#ffc1dfcc" : "#e3dcffd0";
@@ -172,9 +179,12 @@ function setupMoon(screen, onActivity) {
     ctx.restore();
   }
 
-  const readyTurtles = ready.querySelector("canvas").getContext("2d");
-  drawTurtle(readyTurtles, { x: 151, y: 107, vx: 1, vy: -0.25, radius: 70 });
-  drawTurtle(readyTurtles, { x: 454, y: 86, vx: -1, vy: 0.22, radius: 60 });
+  const readyTurtles = ready.querySelector("#moonReadyTurtles").getContext("2d");
+  const readyTurtleRight = ready.querySelector("#moonReadyTurtleRight")?.getContext("2d");
+  const readyJelly = ready.querySelector("#moonReadyJelly").getContext("2d");
+  drawTurtle(readyTurtles, { x: 89, y: 81, vx: 1, vy: -0.25, radius: 62 });
+  if (readyTurtleRight) drawTurtle(readyTurtleRight, { x: 103, y: 81, vx: -1, vy: -0.25, radius: 62 });
+  drawJelly(readyJelly, { x: 160, y: 94 }, 74);
 
   function render() {
     ctx.clearRect(0, 0, width, height);
@@ -195,7 +205,7 @@ function setupMoon(screen, onActivity) {
       ctx.textBaseline = "middle";
       ctx.fillText("!", x, y);
     }
-    drawJelly();
+    drawJelly(ctx, jelly, unit);
   }
 
   function resize() {
@@ -249,6 +259,7 @@ function setupMoon(screen, onActivity) {
 
   function updateHud() {
     const secondsLeft = Math.max(0, MOON_ROUND_SECONDS - elapsed);
+    const wholeSecondsLeft = Math.ceil(secondsLeft);
     const timerSize = Math.round(time.clientWidth * (window.devicePixelRatio || 1));
     if (timerSize && timerContext) {
       if (timerCanvas.width !== timerSize || timerCanvas.height !== timerSize) {
@@ -266,9 +277,21 @@ function setupMoon(screen, onActivity) {
         timerContext.closePath();
         timerContext.fill();
       }
+      if (wholeSecondsLeft >= 1 && wholeSecondsLeft <= 3) {
+        const popProgress = Math.min(1, (wholeSecondsLeft - secondsLeft) / 0.32);
+        const pop = reducedMotion.matches ? 0 : Math.sin(Math.PI * popProgress);
+        timerContext.font = `800 ${Math.round(timerSize * (0.49 + 0.13 * pop))}px system-ui`;
+        timerContext.textAlign = "center";
+        timerContext.textBaseline = "middle";
+        timerContext.lineJoin = "round";
+        timerContext.lineWidth = timerSize * 0.045;
+        timerContext.strokeStyle = "#102747";
+        timerContext.fillStyle = "#f4ffff";
+        timerContext.strokeText(wholeSecondsLeft, center, center);
+        timerContext.fillText(wholeSecondsLeft, center, center);
+      }
     }
-    const seconds = Math.ceil(secondsLeft);
-    const label = `${seconds} ${seconds === 1 ? "second" : "seconds"} remaining`;
+    const label = `${wholeSecondsLeft} ${wholeSecondsLeft === 1 ? "second" : "seconds"} remaining`;
     if (time.getAttribute("aria-label") !== label) time.setAttribute("aria-label", label);
     const livesLabel = `${livesLeft} ${livesLeft === 1 ? "life" : "lives"} remaining`;
     if (lives.getAttribute("aria-label") !== livesLabel) {
@@ -283,7 +306,7 @@ function setupMoon(screen, onActivity) {
     result.dataset.won = String(won);
     result.classList.toggle("game-victory", won);
     title.textContent = won ? "Mission complete!" : "A turtle caught you!";
-    detail.textContent = won ? "Your moon jelly swam safely past the turtles." : "Watch for warnings at the edges and try again.";
+    detail.textContent = won ? "Your moon jellyfish swam safely past the turtles." : "Watch for warnings at the edges and try again.";
     continueButton.hidden = !won;
     result.hidden = false;
     if (won) showGameConfetti(confetti);
@@ -301,6 +324,8 @@ function setupMoon(screen, onActivity) {
       if (elapsed >= protectedUntil && Math.hypot(turtle.x - jelly.x, turtle.y - jelly.y) < tolerance) {
         livesLeft -= 1;
         protectedUntil = elapsed + 1.25;
+        hitAge = 0;
+        hitDirection = Math.sign(turtle.vx) || 1;
         status.textContent = livesLeft ? `A turtle caught you! ${livesLeft} lives left.` : "Your moon jelly ran out of lives.";
         return false;
       }
@@ -312,6 +337,13 @@ function setupMoon(screen, onActivity) {
   function tick(timestamp) {
     const dt = previousTime === null ? 0 : Math.min((timestamp - previousTime) / 1000, 0.04);
     previousTime = timestamp;
+    hitAge = Math.min(MOON_HIT_SECONDS, hitAge + dt);
+    if (livesLeft === 0) {
+      render();
+      if (hitAge >= MOON_HIT_SECONDS) finish(false);
+      else frame = requestAnimationFrame(tick);
+      return;
+    }
     elapsed = Math.min(MOON_ROUND_SECONDS, elapsed + dt);
     if (elapsed >= nextSpawn) {
       spawnTurtle();
@@ -320,7 +352,8 @@ function setupMoon(screen, onActivity) {
     updateTurtles(dt);
     updateHud();
     render();
-    if (livesLeft === 0) finish(false);
+    if (livesLeft === 0 && reducedMotion.matches) finish(false);
+    else if (livesLeft === 0) frame = requestAnimationFrame(tick);
     else if (elapsed >= MOON_ROUND_SECONDS) finish(true);
     else frame = requestAnimationFrame(tick);
   }
@@ -334,6 +367,7 @@ function setupMoon(screen, onActivity) {
     nextSpawn = 0.9;
     livesLeft = MOON_LIVES;
     protectedUntil = 0;
+    hitAge = MOON_HIT_SECONDS;
     previousTime = null;
     status.textContent = "";
     result.hidden = true;

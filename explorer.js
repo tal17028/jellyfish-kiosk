@@ -1,4 +1,4 @@
-const EXPLORER_GOAL = 20;
+const EXPLORER_GOAL = 10;
 const EXPLORER_SWIM_DEPTH = 0.43;
 const EXPLORER_FADE_DISTANCE = 0.18;
 const EXPLORER_PLANKTON_FADE_START = 0.34;
@@ -16,6 +16,7 @@ function setupExplorer(screen, resetIdleTimer) {
   const context = canvas.getContext("2d");
   const bell = screen.querySelector(".explorer-bell");
   const dragHint = screen.querySelector("#explorerDragHint");
+  const tipHint = screen.querySelector("#explorerTipHint");
   const itemsLayer = screen.querySelector("#explorerItems");
   const pointsLayer = screen.querySelector("#explorerPoints");
   const confetti = screen.querySelector("#explorerConfetti");
@@ -45,6 +46,7 @@ function setupExplorer(screen, resetIdleTimer) {
   let draggingPointer = null;
   let previousTime = 0;
   let roundTime = 0;
+  let lastFoodCatch = 0;
   let untilSpawn = 0;
   let spawnCount = 0;
   let lastColumn = -1;
@@ -59,13 +61,21 @@ function setupExplorer(screen, resetIdleTimer) {
     bell.style.top = `${jellyY}px`;
   }
 
-  function drawTentacles() {
+  function drawTentacles(showTips = false) {
     context.clearRect(0, 0, width, height);
     context.lineCap = "round";
     const spacing = bellWidth * 0.105;
-    const rootY = jellyY + bellHeight * 0.36;
-    const tipY = Math.max(rootY + height * 0.11, tentacleY + bellHeight * 0.43 + height * 0.18);
+    const bellEdgeY = jellyY + bellHeight * 0.36;
+    const rootY = bellEdgeY - bellHeight * 0.1;
+    const tipY = Math.max(bellEdgeY + height * 0.11, tentacleY + bellHeight * 0.43 + height * 0.18);
     const bendY = rootY + (tipY - rootY) * 0.55;
+    const joinEndY = bellEdgeY + bellHeight * 0.08;
+    const lightArm = context.createLinearGradient(0, rootY, 0, joinEndY);
+    lightArm.addColorStop(0, "#ffc25200");
+    lightArm.addColorStop(1, "#ffc252");
+    const darkArm = context.createLinearGradient(0, rootY, 0, joinEndY);
+    darkArm.addColorStop(0, "#ff932900");
+    darkArm.addColorStop(1, "#ff9329");
     const tips = [];
 
     for (let arm = 0; arm < 4; arm += 1) {
@@ -77,9 +87,18 @@ function setupExplorer(screen, resetIdleTimer) {
       context.moveTo(root, rootY);
       context.bezierCurveTo(root, bendY, tip, bendY, tip, end);
       context.lineWidth = spacing * 0.74;
-      context.strokeStyle = arm % 2 ? "#ff9329" : "#ffc252";
+      context.strokeStyle = arm % 2 ? darkArm : lightArm;
       context.stroke();
       tips.push({ x: tip, y: end, radius: context.lineWidth / 2 });
+      if (showTips) {
+        context.beginPath();
+        context.arc(tip, end, spacing * 0.42, 0, Math.PI * 2);
+        context.fillStyle = "#fff5a6";
+        context.shadowColor = "#ffe065";
+        context.shadowBlur = 14;
+        context.fill();
+        context.shadowBlur = 0;
+      }
     }
     return tips;
   }
@@ -106,6 +125,7 @@ function setupExplorer(screen, resetIdleTimer) {
   function leave() {
     playing = false;
     dragHint.hidden = true;
+    tipHint.hidden = true;
     if (draggingPointer !== null && board.hasPointerCapture(draggingPointer)) {
       board.releasePointerCapture(draggingPointer);
     }
@@ -155,6 +175,7 @@ function setupExplorer(screen, resetIdleTimer) {
     sameColumnCount = 0;
     previousTime = 0;
     roundTime = 0;
+    lastFoodCatch = 0;
     prompt.hidden = true;
     board.focus({ preventScroll: true });
     dragHint.hidden = false;
@@ -169,25 +190,30 @@ function setupExplorer(screen, resetIdleTimer) {
     lastColumn = column;
     const x = (column + 0.5) / 3;
     const rubbish = spawnCount >= 2 && spawnCount % 3 === 2;
-    const points = 1 + Math.floor(Math.random() * 3);
+    const variant = 1 + Math.floor(Math.random() * 3);
     const element = document.createElement("div");
     element.className = `explorer-item ${rubbish ? "explorer-rubbish" : "explorer-plankton"}`;
+    element.classList.toggle("explorer-fish-plankton", !rubbish && variant === 1);
     element.style.left = `${x * 100}%`;
     element.style.top = "108%";
-    element.style.setProperty("--size", points);
-    element.style.setProperty("--sprite-x", `${(points - 1) * 50}%`);
+    element.style.setProperty("--size", variant);
+    element.style.setProperty("--sprite-x", `${(variant - 1) * 50}%`);
     itemsLayer.appendChild(element);
-    items.push({ element, x, y: 1.08, radius: element.offsetWidth / 2, points: rubbish ? -points : points });
+    items.push({ element, x, y: 1.08, radius: element.offsetWidth / 2, points: rubbish ? -1 : 1 });
     spawnCount += 1;
   }
 
   function catchItem(item) {
+    const good = item.points > 0;
+    const pointsLabel = good ? "+1" : "−1";
+    if (good) {
+      lastFoodCatch = roundTime;
+      tipHint.hidden = true;
+    }
     const change = Math.max(-score, item.points);
     score += change;
     updateProgress();
-    feedback.textContent = item.points > 0
-      ? `Plankton caught! +${change}`
-      : `Rubbish caught! ${change === 0 ? "Score stays at 0." : `−${-change}`}`;
+    feedback.textContent = pointsLabel;
 
     if (score >= EXPLORER_GOAL) {
       leave();
@@ -198,7 +224,6 @@ function setupExplorer(screen, resetIdleTimer) {
       return;
     }
 
-    const good = item.points > 0;
     const effect = document.createElement("div");
     effect.className = `explorer-catch ${good ? "explorer-catch-good" : "explorer-catch-bad"}`;
     effect.style.left = `${item.x * 100}%`;
@@ -208,7 +233,7 @@ function setupExplorer(screen, resetIdleTimer) {
     burst.textContent = good ? "✦" : "!";
     const popup = document.createElement("span");
     popup.className = "explorer-point";
-    popup.textContent = good ? `Plankton +${change}` : `Rubbish ${change < 0 ? `−${-change}` : "0"}`;
+    popup.textContent = pointsLabel;
     popup.addEventListener("animationend", () => effect.remove(), { once: true });
     effect.append(burst, popup);
     pointsLayer.appendChild(effect);
@@ -229,7 +254,14 @@ function setupExplorer(screen, resetIdleTimer) {
     const follow = 1 - Math.exp(-elapsed * 8);
     tentacleX += (jellyX - tentacleX) * follow;
     tentacleY += (jellyY - tentacleY) * follow;
-    const tips = drawTentacles();
+    const showTips = (roundTime - lastFoodCatch) % 10 >= 5;
+    const tips = drawTentacles(showTips);
+    tipHint.hidden = !showTips;
+    if (showTips) {
+      dragHint.hidden = true;
+      tipHint.style.setProperty("--tip-x", `${tentacleX}px`);
+      tipHint.style.top = `${tips[1].y + 16}px`;
+    }
 
     for (let i = items.length - 1; i >= 0; i -= 1) {
       const item = items[i];

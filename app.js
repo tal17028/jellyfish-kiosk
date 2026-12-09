@@ -17,9 +17,8 @@ const mazeScreen = document.getElementById("mazeScreen");
 const mazeSummaryScreen = document.getElementById("mazeSummaryScreen");
 const mazeButton = document.getElementById("mazeButton");
 const mazeIntroScreen = document.getElementById("mazeIntroScreen");
-const mazeAnswerChoices = document.getElementById("mazeAnswerChoices");
-const mazeAnswerButtons = [...mazeAnswerChoices.querySelectorAll("button")];
-const mazeAnswerFeedback = document.getElementById("mazeAnswerFeedback");
+const mazeLightQuiz = document.getElementById("mazeLightQuiz");
+const mazeBloomQuiz = document.getElementById("mazeBloomQuiz");
 const mazeIntroPlay = document.getElementById("mazeIntroPlay");
 const maze = setupMaze(mazeScreen, resetIdleTimer);
 const startButton = document.getElementById("altStartButton");
@@ -63,14 +62,18 @@ function switchScreen(nextScreen) {
   }
   if (nextScreen === "moon") moon.enter();
   if (nextScreen === "mazeIntro") {
-    for (const button of mazeAnswerButtons) {
+    for (const button of mazeIntroScreen.querySelectorAll("[data-maze-answer]")) {
       button.disabled = false;
       button.removeAttribute("data-result");
     }
-    mazeAnswerFeedback.textContent = "";
-    mazeAnswerFeedback.removeAttribute("data-result");
-    mazeIntroPlay.hidden = true;
-    mazeAnswerButtons[0].focus({ preventScroll: true });
+    for (const feedback of mazeIntroScreen.querySelectorAll(".quiz-feedback")) {
+      feedback.textContent = "";
+      feedback.removeAttribute("data-result");
+    }
+    for (const button of mazeIntroScreen.querySelectorAll(".game-quiz-next")) button.hidden = true;
+    mazeLightQuiz.hidden = false;
+    mazeBloomQuiz.hidden = true;
+    mazeLightQuiz.querySelector("[data-maze-answer]").focus({ preventScroll: true });
   }
   if (nextScreen === "maze") maze.enter();
   if (nextScreen === "moonSummary") document.getElementById("moonSummaryHome").focus({ preventScroll: true });
@@ -265,22 +268,49 @@ document.getElementById("moonIntroBack").addEventListener("click", () => switchS
 document.getElementById("moonBack").addEventListener("click", () => switchScreen("moonIntro"));
 document.getElementById("moonContinue").addEventListener("click", () => switchScreen("moonSummary"));
 mazeButton.addEventListener("click", () => switchScreen("mazeIntro"));
-mazeAnswerChoices.addEventListener("click", (event) => {
+mazeIntroScreen.addEventListener("click", (event) => {
   const answer = event.target.closest("[data-maze-answer]");
   if (!answer || answer.disabled) return;
+  const quiz = answer.closest(".game-quiz");
+  const feedback = quiz.querySelector(".quiz-feedback");
+  const nextButton = quiz.querySelector(".game-quiz-next");
   const correct = answer.dataset.mazeAnswer === "true";
-  const result = correct ? "Correct!" : "The answer is true.";
-  for (const button of mazeAnswerButtons) {
+  const buttons = quiz.querySelectorAll("[data-maze-answer]");
+  for (const button of buttons) button.removeAttribute("data-result");
+  if (quiz === mazeBloomQuiz && !correct) {
+    answer.dataset.result = "wrong";
+    feedback.textContent = "Try again!";
+    feedback.dataset.result = "wrong";
+    return;
+  }
+  for (const button of buttons) {
     button.disabled = true;
     if (button.dataset.mazeAnswer === "true") button.dataset.result = "correct";
   }
   if (!correct) answer.dataset.result = "wrong";
-  mazeAnswerFeedback.textContent = `${result} This is bioluminescence. In crystal jellies, for example, calcium activates a protein called aequorin, triggering a reaction that produces light.`;
-  mazeAnswerFeedback.dataset.result = correct ? "correct" : "wrong";
-  mazeIntroPlay.hidden = false;
+  const explanation = quiz === mazeLightQuiz
+    ? "This is bioluminescence. In crystal jellies, for example, calcium activates a protein called aequorin, triggering a reaction that produces light."
+    : "Ocean currents can carry jellyfish together, forming a bloom.";
+  const result = correct ? "Correct!" : "The answer is true.";
+  feedback.textContent = `${result} ${explanation}`;
+  feedback.dataset.result = correct ? "correct" : "wrong";
+  nextButton.hidden = false;
+  nextButton.focus({ preventScroll: true });
+});
+mazeIntroPlay.addEventListener("click", () => {
+  mazeLightQuiz.hidden = true;
+  mazeBloomQuiz.hidden = false;
+  mazeBloomQuiz.querySelector("[data-maze-answer]").focus({ preventScroll: true });
+});
+document.getElementById("mazeBloomPlay").addEventListener("click", () => switchScreen("maze"));
+document.getElementById("mazeIntroBack").addEventListener("click", () => {
+  if (mazeBloomQuiz.hidden) {
+    switchScreen("challenge");
+    return;
+  }
+  mazeBloomQuiz.hidden = true;
+  mazeLightQuiz.hidden = false;
   mazeIntroPlay.focus({ preventScroll: true });
 });
-mazeIntroPlay.addEventListener("click", () => switchScreen("maze"));
-document.getElementById("mazeIntroBack").addEventListener("click", () => switchScreen("challenge"));
 document.getElementById("mazeBack").addEventListener("click", () => switchScreen("mazeIntro"));
 document.getElementById("mazeContinue").addEventListener("click", () => switchScreen("mazeSummary"));
