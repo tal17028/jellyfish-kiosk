@@ -76,13 +76,13 @@
             <button id="moonButton" class="challenge-card detective" type="button">
               <span class="challenge-icon">🕵️</span>
               <strong>Detective</strong>
-              <span class="challenge-age">Ages 8–11</span>
+              <span class="challenge-age">Ages 8–12</span>
             </button>
 
             <button id="mazeButton" class="challenge-card scientist" type="button">
               <span class="challenge-icon">🔬</span>
               <strong>Scientist</strong>
-              <span class="challenge-age">Ages 14–18</span>
+              <span class="challenge-age">Ages 13–18</span>
             </button>
           </div>
         </div>
@@ -109,6 +109,9 @@
             <div class="explorer-bell" aria-hidden="true"><img src="assets/cartoon-jellyfish.png" alt=""></div>
             <div id="explorerDragHint" class="explorer-drag-hint" aria-hidden="true" hidden>
               <span class="explorer-drag-hand">👆</span>
+            </div>
+            <div id="explorerTipHint" class="explorer-tip-hint" hidden>
+              Touch the food with the tips!
             </div>
             <div id="explorerItems" class="explorer-items" aria-hidden="true"></div>
             <div id="explorerPoints" class="explorer-points" aria-hidden="true"></div>
@@ -191,8 +194,12 @@
             <p id="moonStatus" class="moon-status" role="status"></p>
             <div id="moonReady" class="moon-result moon-ready" hidden>
               <div class="moon-ready-card">
-                <h2>Dodge the turtles!</h2>
-                <canvas id="moonReadyTurtles" class="moon-ready-turtles" width="600" height="192" aria-hidden="true"></canvas>
+                <div class="moon-ready-heading">
+                  <canvas id="moonReadyTurtles" class="moon-ready-turtles" width="192" height="160" aria-hidden="true"></canvas>
+                  <h2>Dodge the turtles!</h2>
+                  <canvas id="moonReadyTurtleRight" class="moon-ready-turtles" width="192" height="160" aria-hidden="true"></canvas>
+                </div>
+                <canvas id="moonReadyJelly" class="moon-ready-jelly" width="320" height="208" aria-hidden="true"></canvas>
                 <p>Drag the moon jellyfish out of the turtles’ way. Survive for <strong>20 seconds</strong> to win.</p>
                 <button id="moonStart" class="explorer-action" type="button">Start</button>
               </div>
@@ -225,7 +232,7 @@
           <header class="explorer-header">
             <button id="mazeIntroBack" class="explorer-action" type="button">Back</button>
           </header>
-          <div class="game-intro-card game-quiz">
+          <div id="mazeLightQuiz" class="game-intro-card game-quiz">
             <div class="game-quiz-question">
               <h1 id="mazeIntroTitle">True or false?</h1>
               <p id="mazeQuestion">Some jellyfish can produce light through a chemical reaction inside their bodies, even in complete darkness.</p>
@@ -236,7 +243,19 @@
               <button type="button" data-maze-answer="false">False</button>
             </div>
             <p id="mazeAnswerFeedback" class="quiz-feedback" role="status"></p>
-            <button id="mazeIntroPlay" class="game-quiz-next" type="button" hidden>Play</button>
+            <button id="mazeIntroPlay" class="game-quiz-next" type="button" hidden>Next</button>
+          </div>
+          <div id="mazeBloomQuiz" class="game-intro-card game-quiz maze-bloom-quiz" hidden>
+            <div class="game-quiz-question">
+              <h1 id="mazeBloomQuestion">What is a jellyfish bloom?</h1>
+            </div>
+            <div class="quiz-choices" role="group" aria-labelledby="mazeBloomQuestion">
+              <button type="button" data-maze-answer="false">A flash of light from a jellyfish</button>
+              <button type="button" data-maze-answer="true">A large group of jellyfish in one area</button>
+              <button type="button" data-maze-answer="false">A flower-shaped pattern on a jellyfish</button>
+            </div>
+            <p class="quiz-feedback" role="status"></p>
+            <button id="mazeBloomPlay" class="game-quiz-next" type="button" hidden>Play</button>
           </div>
         </div>
       </section>
@@ -248,6 +267,7 @@
           </header>
           <div id="mazeBoard" class="maze-board" tabindex="-1" aria-label="Dark maze">
             <canvas id="mazeCanvas" aria-hidden="true"></canvas>
+            <p id="mazeBloomHint" class="maze-bloom-hint" role="status" hidden>Swim around the wall, then touch the bloom!</p>
             <div id="mazeBeacon" class="maze-beacon" aria-hidden="true" hidden>
               <div class="maze-beacon-orbit">
                 <img src="assets/cartoon-jellyfish.png" alt="">
@@ -268,7 +288,6 @@
                     <img src="assets/cartoon-jellyfish.png" alt="">
                   </div>
                 </div>
-                <p>A bloom is a large group of jellyfish in the same area.</p>
                 <p>Drag your glowing jellyfish through the dark maze. Look for a group of jellyfish swimming in a circle.</p>
                 <button id="mazeStart" class="explorer-action" type="button">Start</button>
               </div>
