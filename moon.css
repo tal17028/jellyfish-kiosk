@@ -134,7 +134,8 @@
 .moon-result[hidden] { display: none; }
 
 #moonStart,
-#moonContinue {
+#moonContinue,
+#moonResult[data-won="false"] #moonReplay {
   background: #ffd95c;
   border-color: #fff1aa;
   color: #063b5c;
