@@ -1,0 +1,99 @@
+.game-intro-card {
+  z-index: 1;
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  width: min(100%, 840px);
+  max-height: 100%;
+  overflow: auto;
+  padding: clamp(12px, 3vw, 36px);
+  border: 4px solid #063b5c;
+  border-radius: clamp(18px, 3vw, 34px);
+  background: #fff9e9;
+  color: #103e58;
+  box-shadow: 0 10px 0 #042b4b44;
+}
+
+.game-intro-image {
+  display: block;
+  justify-self: center;
+  width: 100%;
+  max-height: min(55vh, 360px);
+  object-fit: contain;
+  border: 3px solid #063b5c;
+  border-radius: clamp(10px, 2vw, 18px);
+  background: #06152e;
+  height: auto;
+}
+
+.game-intro-copy {
+  display: grid;
+  justify-items: start;
+  gap: clamp(6px, 2vh, 18px);
+}
+
+.game-intro-copy :is(h1, p) {
+  margin: 0;
+}
+
+.game-intro-copy h1 {
+  color: #063b5c;
+  font-size: clamp(1.5rem, 4.2vw, 3.1rem);
+  line-height: 1.05;
+}
+
+.game-intro-copy p {
+  max-width: 36ch;
+  font-size: clamp(0.95rem, 2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.game-intro-copy button {
+  min-width: clamp(120px, 22vw, 220px);
+  min-height: clamp(44px, 8vh, 68px);
+  padding: 8px 20px;
+  border: 3px solid #063b5c;
+  border-radius: clamp(12px, 2.5vw, 22px);
+  background: #ffd95c;
+  color: #063b5c;
+  box-shadow: 0 6px 0 #063b5c;
+  font: inherit;
+  font-size: clamp(1rem, 2.6vw, 1.4rem);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.game-intro-copy button:active {
+  translate: 0 3px;
+  box-shadow: 0 3px 0 #063b5c;
+}
+
+.game-intro-card.game-fact-card {
+  width: min(94%, 920px);
+  max-height: 94%;
+}
+
+.game-fact-card .game-intro-copy p {
+  max-width: 42ch;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .game-intro-card {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 420px);
+  }
+
+  .game-intro-image {
+    width: min(42vw, 25vh, 190px);
+    max-height: 32vh;
+  }
+
+  .game-intro-copy {
+    justify-items: center;
+    text-align: center;
+  }
+}

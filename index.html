@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Jellyfish Exhibit Kiosk</title>
+
+    <link rel="preload" href="assets/kiosk-underwater-background.jpg" as="image">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="explorer.css">
+    <link rel="stylesheet" href="game-intro.css">
+    <link rel="stylesheet" href="moon.css">
+    <link rel="stylesheet" href="maze.css">
+  </head>
+
+  <body>
+    <main id="app" class="kiosk" data-layout="1" aria-live="polite">
+
+      <!-- HOME SCREEN -->
+      <section id="homeScreen" class="screen new-title-screen is-active" data-screen="home">
+        <img class="background-art" src="assets/kiosk-underwater-background.jpg" alt="">
+        <div class="water-tint"></div>
+
+        <div class="light-rays" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="swimming-jellyfish-stage" aria-hidden="true">
+          <span class="swimming-jellyfish swim-friend swim-friend-two">
+            <img src="assets/home-jellyfish-blue.png" alt="">
+          </span>
+          <span class="swimming-jellyfish swim-friend swim-friend-one">
+            <img src="assets/home-jellyfish-purple.png" alt="">
+          </span>
+        </div>
+
+        <button id="altStartButton" class="start-button new-title-start" type="button">
+          <span>START</span>
+        </button>
+
+        <div class="swimming-jellyfish-stage swimming-jellyfish-foreground" aria-hidden="true">
+          <span class="swimming-jellyfish swim-main">
+            <img src="assets/home-jellyfish-iridescent.png" alt="">
+          </span>
+        </div>
+
+      </section>
+
+      <!-- CHALLENGE SCREEN -->
+      <section id="challengeScreen" class="screen challenge-screen" data-screen="challenge" inert>
+        <img class="background-art" src="assets/kiosk-underwater-background.jpg" alt="">
+        <div class="water-tint challenge-tint"></div>
+
+        <button id="challengeHomeButton" class="challenge-home-button" type="button" aria-label="Home">
+          Home
+        </button>
+
+        <div class="challenge-shell">
+          <div class="challenge-hero">
+            <button id="junoButton" class="juno-sprite juno-button" type="button" aria-label="Tickle Juno">
+              <img id="junoImage" src="assets/juno.png" alt="Juno">
+            </button>
+
+            <div class="brand-lockup">
+              <img src="assets/juno-ocean-adventures-jellyfish-banner.png" alt="Juno's Ocean Adventures Jellyfish Edition">
+            </div>
+          </div>
+
+          <div class="challenge-grid" aria-label="Choose a challenge">
+            <button id="explorerButton" class="challenge-card explorer" type="button">
+              <span class="challenge-icon">🔍</span>
+              <strong>Explorer</strong>
+              <span class="challenge-age">Ages 4–7</span>
+            </button>
+
+            <button id="moonButton" class="challenge-card detective" type="button">
+              <span class="challenge-icon">🕵️</span>
+              <strong>Detective</strong>
+              <span class="challenge-age">Ages 8–11</span>
+            </button>
+
+            <button id="mazeButton" class="challenge-card scientist" type="button">
+              <span class="challenge-icon">🔬</span>
+              <strong>Scientist</strong>
+              <span class="challenge-age">Ages 14–18</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="explorerScreen" class="screen explorer-screen" aria-label="Jellyfish Explorer" inert>
+        <img class="background-art" src="assets/jellyfish-open-water-bg.png" alt="">
+        <div class="explorer-shell fullscreen-game-shell">
+          <header class="explorer-header">
+            <button id="explorerBack" class="explorer-action" type="button">Back</button>
+            <div id="explorerProgress" class="explorer-progress" role="progressbar"
+                 aria-label="Plankton points" aria-valuemin="0" aria-valuenow="0">
+              <span class="explorer-progress-fill" aria-hidden="true"></span>
+              <span class="explorer-progress-count" aria-hidden="true"></span>
+            </div>
+          </header>
+
+          <div id="explorerBoard" class="explorer-board underwater-playfield" tabindex="-1" aria-label="Explorer playfield">
+            <div class="explorer-kelp" aria-hidden="true">
+              <img src="assets/explorer-kelp-left.png" alt="">
+              <img src="assets/explorer-kelp-right.png" alt="">
+            </div>
+            <canvas id="explorerTentacles" class="explorer-tentacles" aria-hidden="true"></canvas>
+            <div class="explorer-bell" aria-hidden="true"><img src="assets/cartoon-jellyfish.png" alt=""></div>
+            <div id="explorerDragHint" class="explorer-drag-hint" aria-hidden="true" hidden>
+              <span class="explorer-drag-hand">👆</span>
+            </div>
+            <div id="explorerItems" class="explorer-items" aria-hidden="true"></div>
+            <div id="explorerPoints" class="explorer-points" aria-hidden="true"></div>
+            <div id="explorerConfetti" class="game-confetti" aria-hidden="true"></div>
+            <div id="explorerPrompt" class="explorer-prompt">
+              <h2 id="explorerPromptTitle">Collect the plankton.</h2>
+              <div id="explorerInstructions" class="explorer-guide">
+                <div class="explorer-guide-sprites explorer-plankton" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p>Avoid the rubbish.</p>
+                <div class="explorer-guide-sprites explorer-rubbish" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p class="explorer-guide-control">Drag the jellyfish so its tentacle tips touch the plankton.</p>
+              </div>
+              <div class="game-result-actions">
+                <button id="explorerPlay" class="explorer-action explorer-play" type="button">Play</button>
+              </div>
+            </div>
+            <div id="explorerWin" class="explorer-prompt explorer-win" role="dialog" aria-labelledby="explorerWinTitle" aria-describedby="explorerWinMessage" hidden>
+              <div class="explorer-win-juno" aria-hidden="true">
+                <img src="assets/juno-laughing-normalized.png" alt="">
+              </div>
+              <div class="explorer-win-speech">
+                <h2 id="explorerWinTitle">You won!</h2>
+                <p id="explorerWinMessage">Great job catching plankton!</p>
+              </div>
+              <div class="game-result-actions">
+                <button id="explorerContinue" class="explorer-action" type="button">Back to home</button>
+                <button id="explorerWinReplay" class="explorer-action" type="button">Play again</button>
+              </div>
+            </div>
+          </div>
+          <p id="explorerFeedback" class="explorer-feedback" role="status">Catch plankton. Dodge rubbish.</p>
+        </div>
+      </section>
+
+      <section id="moonIntroScreen" class="screen explorer-screen" aria-labelledby="moonIntroTitle" inert>
+        <img class="background-art" src="assets/jellyfish-open-water-bg.png" alt="">
+        <div class="explorer-shell game-intro-shell">
+          <header class="explorer-header">
+            <button id="moonIntroBack" class="explorer-action" type="button">Back</button>
+          </header>
+          <div class="game-intro-card game-quiz moon-quiz">
+            <div class="game-quiz-question">
+              <h1 id="moonIntroTitle">Which animal eats jellyfish?</h1>
+            </div>
+            <div id="moonChoices" class="quiz-choices" role="group" aria-labelledby="moonIntroTitle">
+              <button class="moon-photo-card" type="button" data-moon-answer="false"><img src="assets/quiz-seahorse.jpg" alt=""><span>Seahorse</span></button>
+              <button class="moon-photo-card" type="button" data-moon-answer="true"><img src="assets/quiz-turtle.webp" alt=""><span>Sea turtle</span></button>
+              <button class="moon-photo-card" type="button" data-moon-answer="false"><img src="assets/quiz-urchin.jpg" alt=""><span>Sea urchin</span></button>
+            </div>
+            <p id="moonQuizFeedback" class="quiz-feedback" role="status"></p>
+            <button id="moonIntroPlay" class="game-quiz-next" type="button" hidden>Play</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="moonScreen" class="screen moon-screen" aria-label="Detective" inert>
+        <div class="explorer-shell fullscreen-game-shell">
+          <header class="explorer-header moon-header">
+            <button id="moonBack" class="explorer-action" type="button">Back</button>
+            <span id="moonTime" role="img" aria-label="20 seconds remaining">
+              <canvas aria-hidden="true"></canvas>
+            </span>
+            <span id="moonLives" class="moon-hud" role="img" aria-label="3 lives remaining">
+              <span aria-hidden="true">Lives</span>
+              <img src="assets/cartoon-jellyfish.png" alt="" aria-hidden="true">
+              <img src="assets/cartoon-jellyfish.png" alt="" aria-hidden="true">
+              <img src="assets/cartoon-jellyfish.png" alt="" aria-hidden="true">
+            </span>
+          </header>
+          <div id="moonBoard" class="moon-board underwater-playfield" tabindex="-1" aria-label="Underwater turtle dodge">
+            <div class="moon-shoal" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <canvas id="moonCanvas" aria-hidden="true"></canvas>
+            <div id="moonConfetti" class="game-confetti" aria-hidden="true"></div>
+            <p id="moonStatus" class="moon-status" role="status"></p>
+            <div id="moonReady" class="moon-result moon-ready" hidden>
+              <div class="moon-ready-card">
+                <h2>Dodge the turtles!</h2>
+                <canvas id="moonReadyTurtles" class="moon-ready-turtles" width="600" height="192" aria-hidden="true"></canvas>
+                <p>Drag the moon jellyfish out of the turtles’ way. Survive for <strong>20 seconds</strong> to win.</p>
+                <button id="moonStart" class="explorer-action" type="button">Start</button>
+              </div>
+            </div>
+            <div id="moonResult" class="moon-result" hidden>
+              <h2 id="moonResultTitle"></h2>
+              <p id="moonResultText"></p>
+              <div class="game-result-actions">
+                <button id="moonContinue" class="explorer-action" type="button" hidden>Continue</button>
+                <button id="moonReplay" class="explorer-action" type="button">Play again</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="moonSummaryScreen" class="screen explorer-screen" aria-labelledby="moonSummaryTitle" inert>
+        <img class="background-art" src="assets/jellyfish-open-water-bg.png" alt="">
+        <div class="game-intro-card game-fact-card moon-fact-card">
+          <img class="game-intro-image" src="assets/sea-turtle-jellyfish.png" width="960" height="889" alt="A sea turtle swimming among jellyfish">
+          <div class="game-intro-copy">
+            <h1 id="moonSummaryTitle">When plastic looks like food</h1>
+            <p>Floating plastic bags can look like jellyfish. Turtles sometimes swallow them by mistake, which can make them very sick.</p>
+            <button id="moonSummaryHome" data-result-home type="button">Back to home</button>
+          </div>
+        </div>
+      </section>
+      <section id="mazeIntroScreen" class="screen explorer-screen" aria-labelledby="mazeIntroTitle" inert>
+        <img class="background-art" src="assets/jellyfish-open-water-bg.png" alt="">
+        <div class="explorer-shell">
+          <header class="explorer-header">
+            <button id="mazeIntroBack" class="explorer-action" type="button">Back</button>
+          </header>
+          <div class="game-intro-card game-quiz">
+            <div class="game-quiz-question">
+              <h1 id="mazeIntroTitle">True or false?</h1>
+              <p id="mazeQuestion">Some jellyfish can produce light through a chemical reaction inside their bodies, even in complete darkness.</p>
+            </div>
+            <img class="game-intro-image" src="assets/bioluminescent-jellyfish.jpg" width="828" height="466" alt="A blue jellyfish with a spotted bell against a dark background">
+            <div id="mazeAnswerChoices" class="quiz-choices" role="group" aria-labelledby="mazeQuestion">
+              <button type="button" data-maze-answer="true">True</button>
+              <button type="button" data-maze-answer="false">False</button>
+            </div>
+            <p id="mazeAnswerFeedback" class="quiz-feedback" role="status"></p>
+            <button id="mazeIntroPlay" class="game-quiz-next" type="button" hidden>Play</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="mazeScreen" class="screen maze-screen" aria-label="Scientist" inert>
+        <div class="explorer-shell fullscreen-game-shell">
+          <header class="explorer-header">
+            <button id="mazeBack" class="explorer-action" type="button">Back</button>
+          </header>
+          <div id="mazeBoard" class="maze-board" tabindex="-1" aria-label="Dark maze">
+            <canvas id="mazeCanvas" aria-hidden="true"></canvas>
+            <div id="mazeBeacon" class="maze-beacon" aria-hidden="true" hidden>
+              <div class="maze-beacon-orbit">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+              </div>
+            </div>
+            <div id="mazeConfetti" class="game-confetti" aria-hidden="true"></div>
+            <div id="mazeReady" class="maze-prompt maze-ready" hidden>
+              <div class="maze-ready-card">
+                <h2>Find the jellyfish bloom</h2>
+                <div class="maze-beacon maze-bloom-example" aria-hidden="true">
+                  <div class="maze-beacon-orbit">
+                    <img src="assets/cartoon-jellyfish.png" alt="">
+                    <img src="assets/cartoon-jellyfish.png" alt="">
+                    <img src="assets/cartoon-jellyfish.png" alt="">
+                    <img src="assets/cartoon-jellyfish.png" alt="">
+                  </div>
+                </div>
+                <p>A bloom is a large group of jellyfish in the same area.</p>
+                <p>Drag your glowing jellyfish through the dark maze. Look for a group of jellyfish swimming in a circle.</p>
+                <button id="mazeStart" class="explorer-action" type="button">Start</button>
+              </div>
+            </div>
+            <div id="mazePrompt" class="maze-prompt game-victory" hidden>
+              <div class="maze-bloom" aria-hidden="true">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+                <img src="assets/cartoon-jellyfish.png" alt="">
+              </div>
+              <h2 id="mazeMessage">You found the bloom!</h2>
+              <div class="game-result-actions">
+                <button id="mazeContinue" class="explorer-action" type="button">Continue</button>
+                <button id="mazePlay" class="explorer-action" type="button">Play again</button>
+              </div>
+            </div>
+          </div>
+          <span id="mazeStatus" class="maze-status" role="status"></span>
+        </div>
+      </section>
+      <section id="mazeSummaryScreen" class="screen explorer-screen" aria-labelledby="mazeSummaryTitle" inert>
+        <img class="background-art" src="assets/jellyfish-open-water-bg.png" alt="">
+        <div class="game-intro-card game-fact-card maze-fact-card">
+          <div class="game-intro-copy">
+            <img class="game-intro-image maze-fact-photo" src="assets/scientist-bioluminescence.jpg" width="2500" height="1201" alt="Three blue jellyfish against dark water">
+            <h1 id="mazeSummaryTitle">How can jellyfish glow without a brain?</h1>
+            <p>Jellyfish don't have brains, hearts, or bones, yet their nervous networks still coordinate light flashes to help them evade predators or lure prey.</p>
+            <button id="mazeSummaryHome" data-result-home type="button">Back to home</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="explorer.js"></script>
+    <script src="moon.js"></script>
+    <script src="maze.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,330 @@
+.moon-screen {
+  background: radial-gradient(ellipse at top, #175771, #051e39 65%, #041528);
+}
+
+.moon-header {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.moon-hud {
+  padding: 6px 12px;
+  border: 2px solid #709fbe;
+  border-radius: 999px;
+  background: #102345;
+  color: #eaf8ff;
+  white-space: nowrap;
+  font-size: clamp(0.78rem, 2vw, 1.2rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#moonTime {
+  display: block;
+  width: clamp(54px, 11vh, 126px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #91d9e8;
+  border-radius: 50%;
+  background: #102747;
+  box-shadow: 0 0 12px #72deff55;
+}
+
+#moonTime canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#moonLives {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.6vw, 8px);
+  padding: 3px clamp(4px, 0.8vw, 10px);
+}
+
+#moonLives img {
+  display: block;
+  width: clamp(21px, 4vw, 46px);
+  aspect-ratio: 1;
+  filter: hue-rotate(175deg) brightness(1.2) drop-shadow(0 0 4px #69dfff);
+}
+
+#moonLives img.is-lost {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.moon-board {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 2px solid #749abb;
+  border-radius: clamp(12px, 2.4vw, 28px);
+  background: linear-gradient(180deg, #197a98, #155b7b 49%, #123b59);
+  box-shadow: 0 10px 35px #0008;
+  touch-action: none;
+}
+
+.moon-board:focus { outline: none; }
+
+.moon-shoal {
+  position: absolute;
+  top: 25%;
+  left: 54%;
+  width: min(27vw, 310px);
+  aspect-ratio: 2.3;
+  opacity: 0.17;
+  pointer-events: none;
+}
+
+.moon-shoal i {
+  position: absolute;
+  width: 17%;
+  aspect-ratio: 2.4;
+  background: linear-gradient(180deg, #21496c, #082e4b);
+  clip-path: polygon(0 51%, 12% 25%, 31% 13%, 50% 16%, 72% 37%, 96% 13%, 88% 51%, 98% 88%, 72% 63%, 51% 81%, 31% 85%, 12% 72%);
+}
+
+.moon-shoal i:nth-child(1) { top: 12%; left: 4%; }
+.moon-shoal i:nth-child(2) { top: 37%; left: 26%; scale: 0.76; }
+.moon-shoal i:nth-child(3) { top: 5%; left: 46%; scale: 0.9; }
+.moon-shoal i:nth-child(4) { top: 62%; left: 54%; scale: 0.66; }
+.moon-shoal i:nth-child(5) { top: 28%; left: 74%; scale: 0.78; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .moon-shoal { animation: moon-shoal-drift 24s ease-in-out infinite alternate; }
+}
+
+@keyframes moon-shoal-drift {
+  to { translate: -32vw 8vh; }
+}
+
+.moon-board canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.moon-result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: clamp(8px, 2vh, 18px);
+  padding: 12px;
+  background: radial-gradient(ellipse, #0b1939f5, #0b1939a8 72%);
+  text-align: center;
+}
+
+.moon-result[hidden] { display: none; }
+
+#moonContinue {
+  background: #ffd95c;
+  border-color: #fff1aa;
+  color: #063b5c;
+}
+
+.moon-ready {
+  grid-template-columns: minmax(0, 480px);
+  justify-items: center;
+}
+
+.moon-ready-card {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 2vh, 18px);
+  width: 100%;
+  padding: clamp(12px, 3vh, 28px);
+  border: 2px solid #91d8e8;
+  border-radius: clamp(14px, 3vw, 25px);
+  background: #0b2343;
+  box-shadow: 0 8px 24px #03132580;
+}
+
+.moon-ready-turtles {
+  display: block;
+  width: min(100%, 340px, 42vh);
+  height: auto;
+  margin-inline: auto;
+}
+
+.moon-ready-card .explorer-action {
+  min-height: 44px;
+  justify-self: center;
+}
+
+.moon-result h2,
+.moon-result p {
+  margin: 0;
+  text-align: center;
+}
+
+.moon-result h2 { font-size: clamp(1.5rem, 5vw, 3.5rem); }
+.moon-result p { font-size: clamp(0.9rem, 2.7vw, 1.4rem); }
+.moon-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.game-intro-card.game-fact-card.moon-fact-card {
+  width: min(95%, 1180px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(12px, 3vw, 38px);
+}
+
+.moon-fact-card .game-intro-image {
+  width: 100%;
+  height: min(55vh, 450px);
+  max-height: none;
+  object-fit: cover;
+}
+
+@media (max-aspect-ratio: 4/5) {
+  .game-intro-card.game-fact-card.moon-fact-card {
+    width: min(95%, 480px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .moon-fact-card .game-intro-image { height: min(32vh, 280px); }
+}
+
+@media (max-height: 520px) {
+  .game-intro-card.game-fact-card.moon-fact-card { padding: 12px; }
+  .moon-fact-card .game-intro-copy { gap: 5px; }
+  .moon-fact-card .game-intro-copy h1 { font-size: clamp(1.35rem, 6vh, 2rem); }
+  .moon-fact-card .game-intro-copy p { font-size: 0.84rem; line-height: 1.25; }
+}
+
+.game-intro-card.game-quiz.moon-quiz {
+  --moon-quiz-top-gap: clamp(10px, 4vh, 44px);
+  --moon-photo-height: clamp(120px, 28vh, 260px);
+  --moon-quiz-padding-block: clamp(16px, 4vw, 44px);
+  align-self: start;
+  width: min(100%, 900px);
+  height: auto;
+  grid-template-rows: none;
+  gap: clamp(12px, 2.6vh, 22px);
+  max-height: calc(100% - var(--moon-quiz-top-gap));
+  margin-top: var(--moon-quiz-top-gap);
+  padding: var(--moon-quiz-padding-block) clamp(16px, 4vw, 44px);
+  border-radius: clamp(20px, 3vw, 34px);
+}
+
+.game-intro-card.game-quiz.moon-quiz:has(.quiz-feedback:empty) {
+  padding-bottom: calc(var(--moon-quiz-padding-block) + clamp(12px, 3vh, 34px));
+}
+
+.moon-quiz .game-quiz-question {
+  width: 100%;
+}
+
+.moon-quiz .game-quiz-question h1 {
+  max-width: 100%;
+  margin-inline: auto;
+  color: #063b5c;
+  font: 800 clamp(1.55rem, 4vw, 3rem) / 1.1 "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  text-wrap: balance;
+}
+
+.moon-quiz .quiz-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(7px, 1.5vw, 16px);
+  align-self: start;
+  width: 100%;
+  padding-bottom: 6px;
+}
+
+.game-quiz.moon-quiz .moon-photo-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 3px solid #063b5c;
+  border-radius: clamp(10px, 2.4vw, 22px);
+  background: #fff;
+  box-shadow: 0 6px 0 #063b5c;
+  line-height: 1.15;
+}
+
+.moon-photo-card span {
+  display: grid;
+  place-items: center;
+  min-height: clamp(34px, 6.7vh, 48px);
+  padding: 4px 2px;
+  font-size: clamp(0.78rem, 2vw, 1.35rem);
+  font-weight: 800;
+}
+
+.moon-photo-card img {
+  display: block;
+  width: 100%;
+  height: var(--moon-photo-height);
+  object-fit: cover;
+}
+
+.game-quiz.moon-quiz .moon-photo-card[data-result="correct"] {
+  border-color: #198650;
+  box-shadow: 0 6px 0 #0c633c, 0 0 0 4px #7fe5a78c;
+}
+
+.game-quiz.moon-quiz .moon-photo-card[data-result="wrong"] {
+  border-color: #cb5145;
+  box-shadow: 0 6px 0 #8c3028, 0 0 0 4px #ffc0ae;
+}
+
+.moon-photo-card[data-result]::after {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 5.4vh, 43px);
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #198650;
+  color: #fff;
+  font-size: clamp(0.85rem, 3vh, 1.65rem);
+  font-weight: 900;
+  content: "✓";
+}
+
+.moon-photo-card[data-result="wrong"]::after {
+  background: #cb5145;
+  content: "!";
+}
+
+.moon-photo-card[data-result="correct"] span { background: #b9f0ba; }
+.moon-photo-card[data-result="wrong"] span { background: #ffd3cc; }
+
+@media (max-aspect-ratio: 4/5) {
+  .game-intro-card.game-quiz.moon-quiz {
+    --moon-quiz-padding-block: 16px;
+    padding-inline: 16px;
+  }
+  .moon-quiz .quiz-choices img {
+    height: auto;
+    aspect-ratio: 1 / 1.2;
+  }
+}
+
+@media (max-height: 650px) and (orientation: landscape) {
+  .game-intro-card.game-quiz.moon-quiz {
+    --moon-quiz-top-gap: 4px;
+    --moon-photo-height: clamp(72px, 22vh, 138px);
+    --moon-quiz-padding-block: clamp(8px, 2.5vh, 15px);
+    gap: clamp(6px, 1.6vh, 10px);
+    padding-inline: clamp(12px, 3vw, 25px);
+  }
+
+  .moon-quiz .game-quiz-question h1 { font-size: clamp(1.45rem, 5.6vh, 2.45rem); }
+}
+
