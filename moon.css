@@ -100,7 +100,7 @@
   to { translate: -32vw 8vh; }
 }
 
-.moon-board canvas {
+#moonCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -148,6 +148,7 @@
   width: min(100%, 340px, 42vh);
   height: auto;
   margin-inline: auto;
+  pointer-events: none;
 }
 
 .moon-ready-card .explorer-action {
