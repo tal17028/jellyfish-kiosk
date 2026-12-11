@@ -94,6 +94,64 @@ button {
   transform: scale(1);
 }
 
+.game-start-ripple {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: game-start-fade 880ms ease-out both;
+}
+
+.game-start-ripple::before,
+.game-start-ripple::after {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 65vmin;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: clamp(3px, 0.5vmin, 7px) solid #bafaff;
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px #81ebfc, 0 0 14px #81ebfc;
+  animation: game-start-ring 690ms ease-out both;
+  content: "";
+}
+
+.game-start-ripple::after {
+  animation-delay: 160ms;
+}
+
+@keyframes game-start-fade {
+  from { background: #071b3be0; }
+  25% { background: #0b3b649c; }
+  to { background: transparent; }
+}
+
+@keyframes game-start-ring {
+  from { opacity: 0; scale: 0.16; }
+  22% { opacity: 1; }
+  to { opacity: 0; scale: 2.1; }
+}
+
+.game-confetti .victory-bubble {
+  top: 78%;
+  width: var(--bubble-size);
+  height: var(--bubble-size);
+  border: 2px solid var(--bubble-color);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 27%, #fff 0 6%, transparent 10%),
+    radial-gradient(circle at 37% 34%, transparent 32%, var(--bubble-color) 120%);
+  box-shadow: inset 0 0 8px var(--bubble-color), 0 0 7px var(--bubble-color);
+  animation: victory-bubble-rise 1.95s ease-out both;
+}
+
+@keyframes victory-bubble-rise {
+  from { opacity: 0; transform: translate3d(0, 0, 0) scale(.3); }
+  18% { opacity: .95; }
+  66% { opacity: .88; }
+  to { opacity: 0; transform: translate3d(var(--bubble-drift), var(--bubble-rise), 0) scale(1.1); }
+}
+
 .screen:not(.is-active),
 .screen:not(.is-active) * {
   animation-play-state: paused !important;
@@ -1618,6 +1676,23 @@ button {
   transform: translateY(4px) scale(0.99);
   filter: brightness(1.04);
   box-shadow: 0 4px 0 #063b5c, 0 12px 18px rgba(0, 21, 45, 0.16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .challenge-screen.is-active .challenge-card {
+    animation: challenge-card-pulse 4.2s ease-in-out 1s infinite;
+  }
+
+  .challenge-screen.is-active .challenge-card:nth-child(2) { animation-delay: 1.8s; }
+  .challenge-screen.is-active .challenge-card:nth-child(3) { animation-delay: 2.6s; }
+
+  @keyframes challenge-card-pulse {
+    0%, 17%, 100% { scale: 1; }
+    8.5% {
+      scale: 1.085;
+      box-shadow: 0 9px 0 #063b5c, 0 0 24px #d6ffffa0;
+    }
+  }
 }
 
 .challenge-card.explorer {

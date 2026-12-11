@@ -378,7 +378,7 @@
   --sprite-y: 0%;
 }
 
-.explorer-item.explorer-fish-plankton,
+.explorer-item.explorer-fish-plankton::before,
 .explorer-guide-sprites.explorer-plankton span:first-child {
   background: url("assets/explorer-fish-plankton.svg") center / contain no-repeat;
 }

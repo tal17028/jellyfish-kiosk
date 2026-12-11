@@ -333,6 +333,7 @@ function setupMaze(screen, onActivity) {
     prompt.hidden = true;
     board.focus({ preventScroll: true });
     render();
+    showRoundStartRipple(board);
   }
 
   play.addEventListener("click", startRound);

@@ -30,8 +30,8 @@ let idleTimer = 0;
 let junoLaughTimer = 0;
 let lastClickBubbleAt = 0;
 let currentScreen = "home";
-
 function switchScreen(nextScreen) {
+  if (nextScreen === currentScreen) return;
   const previousScreen = currentScreen;
   if (previousScreen === "explorer") explorer.leave();
   if (previousScreen === "moon") moon.leave();
@@ -85,6 +85,9 @@ function switchScreen(nextScreen) {
     }[previousScreen] ?? explorerButton;
     returnButton.focus({ preventScroll: true });
   }
+  if (previousScreen === "challenge" && ["explorer", "moonIntro", "mazeIntro"].includes(nextScreen)) {
+    showRoundStartRipple(document.getElementById("app"));
+  }
   resetIdleTimer();
 }
 
@@ -93,6 +96,16 @@ function resetIdleTimer() {
   if (currentScreen !== "home") {
     idleTimer = window.setTimeout(() => switchScreen("home"), IDLE_RESET_MS);
   }
+}
+
+function showRoundStartRipple(board) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  board.querySelector(".game-start-ripple")?.remove();
+  const ripple = document.createElement("div");
+  ripple.className = "game-start-ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  board.appendChild(ripple);
+  window.setTimeout(() => ripple.remove(), 880);
 }
 
 function showGameConfetti(layer) {
@@ -119,7 +132,21 @@ function showGameConfetti(layer) {
     piece.addEventListener("animationend", () => piece.remove(), { once: true });
     return piece;
   });
-  layer.replaceChildren(...pieces);
+  const bubbleColors = ["#7bf7ff", "#8de6c4", "#ffaedc", "#b5a6ff"];
+  const bubbles = Array.from({ length: 36 }, (_, index) => {
+    const bubble = document.createElement("span");
+    const fromLeft = index % 2 === 0;
+    bubble.className = "victory-bubble";
+    bubble.style.left = fromLeft ? "10%" : "90%";
+    bubble.style.setProperty("--bubble-color", bubbleColors[Math.floor(index / 2) % bubbleColors.length]);
+    bubble.style.setProperty("--bubble-size", `${16 + Math.random() * 68}px`);
+    bubble.style.setProperty("--bubble-drift", `${(fromLeft ? 1 : -1) * (4 + Math.random() * 38)}vw`);
+    bubble.style.setProperty("--bubble-rise", `-${34 + Math.random() * 54}vh`);
+    bubble.style.animationDelay = `${Math.random() * 260}ms`;
+    bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
+    return bubble;
+  });
+  layer.replaceChildren(...pieces, ...bubbles);
 }
 
 function makeClickBubbles(event) {

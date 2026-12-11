@@ -178,6 +178,7 @@ function setupExplorer(screen, resetIdleTimer) {
     lastFoodCatch = 0;
     prompt.hidden = true;
     board.focus({ preventScroll: true });
+    showRoundStartRipple(board);
     dragHint.hidden = false;
     frame = requestAnimationFrame(tick);
   }

@@ -382,6 +382,7 @@ function setupMoon(screen, onActivity) {
     ready.hidden = true;
     playing = true;
     board.focus({ preventScroll: true });
+    showRoundStartRipple(board);
     frame = requestAnimationFrame(tick);
   }
 
