@@ -7,7 +7,7 @@ function setupMoon(screen, onActivity) {
   const board = screen.querySelector("#moonBoard");
   const header = screen.querySelector(".moon-header");
   const canvas = screen.querySelector("#moonCanvas");
-  const confetti = screen.querySelector("#moonConfetti");
+  const winBubbles = screen.querySelector("#moonWinBubbles");
   const ctx = canvas.getContext("2d");
   const time = screen.querySelector("#moonTime");
   const timerCanvas = time.querySelector("canvas");
@@ -309,7 +309,7 @@ function setupMoon(screen, onActivity) {
     detail.textContent = won ? "Your moon jellyfish swam safely past the turtles." : "Watch for warnings at the edges and try again.";
     continueButton.hidden = !won;
     result.hidden = false;
-    if (won) showGameConfetti(confetti);
+    if (won) showWinBubbles(winBubbles);
     (won ? continueButton : replay).focus({ preventScroll: true });
     onActivity();
   }
@@ -359,7 +359,7 @@ function setupMoon(screen, onActivity) {
   }
 
   function resetRound() {
-    confetti.replaceChildren();
+    winBubbles.replaceChildren();
     stopDrag();
     turtles = [];
     edges = [];
@@ -421,7 +421,7 @@ function setupMoon(screen, onActivity) {
       cancelAnimationFrame(frame);
       stopDrag();
       turtles = [];
-      confetti.replaceChildren();
+      winBubbles.replaceChildren();
     },
   };
 }

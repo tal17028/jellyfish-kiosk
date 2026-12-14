@@ -98,55 +98,39 @@ function resetIdleTimer() {
   }
 }
 
-function showRoundStartRipple(board) {
+function showRoundStartRipple(board, origin) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   board.querySelector(".game-start-ripple")?.remove();
   const ripple = document.createElement("div");
   ripple.className = "game-start-ripple";
+  if (origin) {
+    ripple.classList.add("game-start-ripple-local");
+    ripple.style.setProperty("--ripple-x", `${origin.x}px`);
+    ripple.style.setProperty("--ripple-y", `${origin.y}px`);
+    ripple.style.setProperty("--ripple-size", `${origin.size}px`);
+  }
   ripple.setAttribute("aria-hidden", "true");
   board.appendChild(ripple);
   window.setTimeout(() => ripple.remove(), 880);
 }
 
-function showGameConfetti(layer) {
+function showWinBubbles(layer) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const colors = ["#78ffe2", "#ffd95c", "#f8a5ce", "#9ac7ff", "#ff8f78", "#f5f9ff"];
-  const fallingCount = 54;
-  const count = fallingCount + 32;
-  const pieces = Array.from({ length: count }, (_, index) => {
-    const piece = document.createElement("span");
-    piece.classList.toggle("game-confetti-round", index % 2 === 0);
-    piece.style.backgroundColor = colors[index % colors.length];
-    if (index < fallingCount) {
-      piece.style.left = `${(index + 0.5) / fallingCount * 100}%`;
-      piece.style.animationDelay = `${200 + Math.random() * 540}ms`;
-      piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 200}px`);
-    } else {
-      const fromLeft = index % 2 === 0;
-      piece.classList.add("game-confetti-burst");
-      piece.style.left = fromLeft ? "12%" : "88%";
-      piece.style.animationDelay = `${Math.random() * 160}ms`;
-      piece.style.setProperty("--drift", `${(fromLeft ? 1 : -1) * (9 + Math.random() * 33)}vw`);
-      piece.style.setProperty("--rise", `${-12 - Math.random() * 33}vh`);
-    }
-    piece.addEventListener("animationend", () => piece.remove(), { once: true });
-    return piece;
-  });
-  const bubbleColors = ["#7bf7ff", "#8de6c4", "#ffaedc", "#b5a6ff"];
-  const bubbles = Array.from({ length: 36 }, (_, index) => {
+  const bubbleColors = ["#6ff6ff", "#6affab", "#ff96dc", "#baa1ff", "#ffe17b", "#ff9d7c", "#a7edff"];
+  const bubbles = Array.from({ length: 112 }, (_, index) => {
     const bubble = document.createElement("span");
     const fromLeft = index % 2 === 0;
     bubble.className = "victory-bubble";
-    bubble.style.left = fromLeft ? "10%" : "90%";
+    bubble.style.left = `${fromLeft ? 4 + Math.random() * 28 : 96 - Math.random() * 28}%`;
     bubble.style.setProperty("--bubble-color", bubbleColors[Math.floor(index / 2) % bubbleColors.length]);
     bubble.style.setProperty("--bubble-size", `${16 + Math.random() * 68}px`);
     bubble.style.setProperty("--bubble-drift", `${(fromLeft ? 1 : -1) * (4 + Math.random() * 38)}vw`);
     bubble.style.setProperty("--bubble-rise", `-${34 + Math.random() * 54}vh`);
-    bubble.style.animationDelay = `${Math.random() * 260}ms`;
+    bubble.style.animationDelay = `${Math.floor(index / 28) * 400 + Math.random() * 220}ms`;
     bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
     return bubble;
   });
-  layer.replaceChildren(...pieces, ...bubbles);
+  layer.replaceChildren(...bubbles);
 }
 
 function makeClickBubbles(event) {

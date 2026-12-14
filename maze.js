@@ -132,7 +132,7 @@ function setupMaze(screen, onActivity) {
   const prompt = screen.querySelector("#mazePrompt");
   const ready = screen.querySelector("#mazeReady");
   const startButton = screen.querySelector("#mazeStart");
-  const confetti = screen.querySelector("#mazeConfetti");
+  const winBubbles = screen.querySelector("#mazeWinBubbles");
   const play = screen.querySelector("#mazePlay");
   const continueButton = screen.querySelector("#mazeContinue");
   const status = screen.querySelector("#mazeStatus");
@@ -303,7 +303,7 @@ function setupMaze(screen, onActivity) {
     stopDrag();
     status.textContent = "You found the jellyfish bloom.";
     prompt.hidden = false;
-    showGameConfetti(confetti);
+    showWinBubbles(winBubbles);
     continueButton.focus({ preventScroll: true });
     onActivity();
   }
@@ -325,7 +325,7 @@ function setupMaze(screen, onActivity) {
   }
 
   function startRound() {
-    confetti.replaceChildren();
+    winBubbles.replaceChildren();
     if (completed) pickMaze();
     status.textContent = "";
     playing = true;
@@ -333,7 +333,11 @@ function setupMaze(screen, onActivity) {
     prompt.hidden = true;
     board.focus({ preventScroll: true });
     render();
-    showRoundStartRipple(board);
+    showRoundStartRipple(board, {
+      x: left + jelly.x * cellX,
+      y: top + jelly.y * cellY,
+      size: cellY * 1.6,
+    });
   }
 
   play.addEventListener("click", startRound);
@@ -376,7 +380,7 @@ function setupMaze(screen, onActivity) {
       playing = false;
       clearBloomHint();
       stopDrag();
-      confetti.replaceChildren();
+      winBubbles.replaceChildren();
     },
   };
 }

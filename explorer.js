@@ -15,11 +15,12 @@ function setupExplorer(screen, resetIdleTimer) {
   const canvas = screen.querySelector("#explorerTentacles");
   const context = canvas.getContext("2d");
   const bell = screen.querySelector(".explorer-bell");
+  const reaction = screen.querySelector("#explorerReaction");
   const dragHint = screen.querySelector("#explorerDragHint");
   const tipHint = screen.querySelector("#explorerTipHint");
   const itemsLayer = screen.querySelector("#explorerItems");
   const pointsLayer = screen.querySelector("#explorerPoints");
-  const confetti = screen.querySelector("#explorerConfetti");
+  const winBubbles = screen.querySelector("#explorerWinBubbles");
   const progressBar = screen.querySelector("#explorerProgress");
   const progressCount = progressBar.querySelector(".explorer-progress-count");
   const feedback = screen.querySelector("#explorerFeedback");
@@ -51,6 +52,7 @@ function setupExplorer(screen, resetIdleTimer) {
   let spawnCount = 0;
   let lastColumn = -1;
   let sameColumnCount = 0;
+  let reactionTimer;
 
   function moveJellyfish(x, y) {
     const halfWidth = bellWidth / 2;
@@ -59,6 +61,9 @@ function setupExplorer(screen, resetIdleTimer) {
     jellyY = Math.max(halfHeight, Math.min(height * EXPLORER_SWIM_DEPTH - halfHeight, y));
     bell.style.left = `${jellyX}px`;
     bell.style.top = `${jellyY}px`;
+    const speechOffset = (bellWidth * 0.43 + 28) * (jellyX < width / 2 ? 1 : -1);
+    reaction.style.left = `${jellyX + speechOffset}px`;
+    reaction.style.top = `${jellyY}px`;
   }
 
   function drawTentacles(showTips = false) {
@@ -131,9 +136,12 @@ function setupExplorer(screen, resetIdleTimer) {
     }
     draggingPointer = null;
     cancelAnimationFrame(frame);
+    clearTimeout(reactionTimer);
+    delete bell.dataset.expression;
+    reaction.hidden = true;
     itemsLayer.replaceChildren();
     pointsLayer.replaceChildren();
-    confetti.replaceChildren();
+    winBubbles.replaceChildren();
     items = [];
   }
 
@@ -178,7 +186,6 @@ function setupExplorer(screen, resetIdleTimer) {
     lastFoodCatch = 0;
     prompt.hidden = true;
     board.focus({ preventScroll: true });
-    showRoundStartRipple(board);
     dragHint.hidden = false;
     frame = requestAnimationFrame(tick);
   }
@@ -206,7 +213,7 @@ function setupExplorer(screen, resetIdleTimer) {
 
   function catchItem(item) {
     const good = item.points > 0;
-    const pointsLabel = good ? "+1" : "−1";
+    const reactionText = good ? "Yum!" : "Yuck!";
     if (good) {
       lastFoodCatch = roundTime;
       tipHint.hidden = true;
@@ -214,12 +221,38 @@ function setupExplorer(screen, resetIdleTimer) {
     const change = Math.max(-score, item.points);
     score += change;
     updateProgress();
-    feedback.textContent = pointsLabel;
+    feedback.textContent = reactionText;
 
-    if (score >= EXPLORER_GOAL) {
-      leave();
+    const won = score >= EXPLORER_GOAL;
+    const expression = good ? "smile" : "frown";
+    const expressionChanged = bell.dataset.expression !== expression;
+    if (won) leave();
+    clearTimeout(reactionTimer);
+    bell.dataset.expression = expression;
+    reaction.dataset.expression = expression;
+    reaction.textContent = reactionText;
+    reaction.hidden = false;
+    if (expressionChanged && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const mouth = bell.querySelector(good ? ".explorer-smile" : ".explorer-frown");
+      mouth?.getAnimations?.().forEach(animation => animation.cancel());
+      mouth?.animate?.(
+        [{ scale: "0.88 0.55" }, { scale: "1.07 1.12", offset: 0.58 }, { scale: "1" }],
+        { duration: 145, easing: "ease-out" },
+      );
+    }
+    reactionTimer = setTimeout(() => {
+      delete bell.dataset.expression;
+      reaction.hidden = true;
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        bell.querySelector(".explorer-neutral")?.animate?.(
+          [{ scale: "1.2 2.2" }, { scale: "1" }],
+          { duration: 145, easing: "ease-out" },
+        );
+      }
+    }, 950);
+    if (won) {
       winCard.hidden = false;
-      showGameConfetti(confetti);
+      showWinBubbles(winBubbles);
       continueButton.focus({ preventScroll: true });
       resetIdleTimer();
       return;
@@ -232,11 +265,8 @@ function setupExplorer(screen, resetIdleTimer) {
     const burst = document.createElement("span");
     burst.className = "explorer-catch-burst";
     burst.textContent = good ? "✦" : "!";
-    const popup = document.createElement("span");
-    popup.className = "explorer-point";
-    popup.textContent = pointsLabel;
-    popup.addEventListener("animationend", () => effect.remove(), { once: true });
-    effect.append(burst, popup);
+    burst.addEventListener("animationend", () => effect.remove(), { once: true });
+    effect.appendChild(burst);
     pointsLayer.appendChild(effect);
   }
 
