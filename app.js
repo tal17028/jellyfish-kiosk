@@ -29,7 +29,6 @@ const junoImage = document.getElementById("junoImage");
 let idleTimer = 0;
 let junoLaughTimer = 0;
 let lastClickBubbleAt = 0;
-let bubbleSwipe = null;
 let currentScreen = "home";
 function switchScreen(nextScreen) {
   if (nextScreen === currentScreen) return;
@@ -138,33 +137,12 @@ function makeClickBubbles(event) {
   if (currentScreen === "explorer" || currentScreen === "moon" || currentScreen === "maze") return;
   if (event.pointerType === "mouse" && event.button !== 0) return;
   const now = Date.now();
-  if (event.type === "pointerdown" && event.isPrimary && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    bubbleSwipe = { id: event.pointerId, screen: currentScreen, x: event.clientX, y: event.clientY, time: now };
-  }
   if (event.type === "click" && now - lastClickBubbleAt < 120) return;
   lastClickBubbleAt = now;
   emitTouchBubbles(event.clientX, event.clientY, 3);
 }
 
-function makeSwipeBubbles(event) {
-  const swipe = bubbleSwipe;
-  if (!swipe || swipe.id !== event.pointerId || swipe.screen !== currentScreen || !event.buttons) return;
-  const now = Date.now();
-  const dx = event.clientX - swipe.x;
-  const dy = event.clientY - swipe.y;
-  const count = Math.min(4, Math.floor(Math.hypot(dx, dy) / 13));
-  if (now - swipe.time < 24 || !count) return;
-  for (let step = 1; step <= count; step++) {
-    emitTouchBubbles(swipe.x + dx * step / count, swipe.y + dy * step / count, 1, true);
-  }
-  Object.assign(swipe, { x: event.clientX, y: event.clientY, time: now });
-}
-
-function stopBubbleSwipe(event) {
-  if (bubbleSwipe?.id === event.pointerId) bubbleSwipe = null;
-}
-
-function emitTouchBubbles(x, y, count, trail = false) {
+function emitTouchBubbles(x, y, count) {
   const layer = document.querySelector(".click-bubbles") || document.body.appendChild(Object.assign(document.createElement("div"), { className: "click-bubbles" }));
   for (let i = 0; i < count; i += 1) {
     const bubble = document.createElement("img");
@@ -172,9 +150,7 @@ function emitTouchBubbles(x, y, count, trail = false) {
     bubble.alt = "";
     bubble.className = "click-bubble";
     const size = 12 + Math.random() * 20;
-    const jitter = trail ? 8 : 24;
-    const drift = trail ? 24 : 60;
-    bubble.style.cssText = `left:${x - size / 2 + (Math.random() - 0.5) * jitter}px;top:${y - size / 2 + (Math.random() - 0.5) * 16}px;width:${size}px;--drift:${(Math.random() - 0.5) * drift}px;--rise:${75 + Math.random() * 75}px;--spin:${(Math.random() - 0.5) * 45}deg;--bubble-time:${1.35 + Math.random() * 0.65}s;--bubble-delay:${i * 0.05}s`;
+    bubble.style.cssText = `left:${x - size / 2 + (Math.random() - 0.5) * 24}px;top:${y - size / 2 + (Math.random() - 0.5) * 16}px;width:${size}px;--drift:${(Math.random() - 0.5) * 60}px;--rise:${75 + Math.random() * 75}px;--spin:${(Math.random() - 0.5) * 45}deg;--bubble-time:${1.35 + Math.random() * 0.65}s;--bubble-delay:${i * 0.05}s`;
     layer.appendChild(bubble);
     bubble.addEventListener("animationend", () => bubble.remove(), { once: true });
   }
@@ -277,9 +253,6 @@ document.addEventListener("pointerdown", makeClickBubbles);
 document.getElementById("app").addEventListener("dragstart", event => {
   if (event.target instanceof HTMLImageElement) event.preventDefault();
 });
-document.addEventListener("pointermove", makeSwipeBubbles, { passive: true });
-document.addEventListener("pointerup", stopBubbleSwipe, { passive: true });
-document.addEventListener("pointercancel", stopBubbleSwipe, { passive: true });
 document.addEventListener("click", makeClickBubbles);
 startButton.addEventListener("click", startExperience);
 junoButton.addEventListener("click", tickleJuno);
